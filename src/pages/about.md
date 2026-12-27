@@ -1,14 +1,14 @@
 ---
 layout: ../layouts/AboutLayout.astro
 title: "About"
-description: "Argha Ray — software engineer with nine years in production backend systems at Motorola Solutions. Building agent infrastructure, tool orchestration, and knowledge systems. Based in Bangalore."
+description: "Argha Ray, backend engineer with more than nine years in production systems, five of them at Motorola Solutions. Identity, PostgreSQL and multi-site platform work, plus agent tooling. Based in Bangalore."
 ---
 
-I'm Argha — a software engineer in Bangalore with nine years of building things that run in production.
+I'm Argha, a backend engineer in Bangalore. I've spent more than nine years building things that run in production.
 
-Most of that time has been at **Motorola Solutions**, working on the backend systems behind their push-to-talk platform — RBAC engines, HA PostgreSQL, deployment tooling, cross-service integrations. I've written code across Java, C#, TypeScript, Python, and Bash, but what I care about most is understanding how systems work end to end. From the database schema to the deployment pipeline to the thing that pages you at 2am.
+Five of those years have been at **Motorola Solutions**, on the systems behind its push-to-talk service. I started on the provisioning portal and the device cloud (C#, Angular, AWS IoT). In 2026 I moved to the platform underneath: certificate-based sign-in on Keycloak, PostgreSQL backup tooling, and the multi-site test environments that other teams depend on. I've written Java, C#, TypeScript, Python and Bash along the way. The part I enjoy most is tracing a failure across services until the cause is one specific thing.
 
-Lately I've been deep into agent engineering — building the infrastructure that makes AI agents actually work in production. Tool orchestration, knowledge systems, autonomous research loops, the layer between the model and the real world. I built a [24/7 autonomous agent](https://vesper.argha.dev/chat) with its own cognitive architecture, and an open-source framework extracting those patterns into reusable modules.
+I also build agent tooling: MCP servers, agents with guard rules written as code, and the knowledge systems they read from. I run a [24/7 autonomous agent](https://vesper.argha.dev/chat) with its own cognitive architecture, and I'm extracting those patterns into an open-source framework.
 
 For the full professional record, see my [CV](/cv).
 
@@ -56,9 +56,11 @@ For the full professional record, see my [CV](/cv).
 
 **Backend:** Spring Boot, ASP.NET Core, NestJS, FastAPI
 
-**Data:** PostgreSQL, SQL Server, DynamoDB, Redis, Kafka
+**Identity & Security:** OAuth 2.0, OIDC, DPoP, Keycloak, Okta, HashiCorp Vault
 
-**Cloud & Infra:** AWS (Lambda, IoT Core, S3), Docker, Cloudflare, GitHub Actions, Azure DevOps
+**Data & Messaging:** PostgreSQL, SQL Server, TimesTen, GridGain, DynamoDB, RabbitMQ, Kafka
+
+**Cloud & Infra:** AWS (Lambda, IoT Core, S3), Azure, Docker, Consul, Cloudflare, GitHub Actions, Azure DevOps
 
 **Frontend:** Angular, React — I can build UIs but my heart is in the backend
 
