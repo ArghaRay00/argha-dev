@@ -4,11 +4,11 @@ title: "About"
 description: "Argha Ray, backend engineer with more than nine years in production systems, five of them at Motorola Solutions. Identity, PostgreSQL and multi-site platform work, plus agent tooling. Based in Bangalore."
 ---
 
-I'm Argha, a backend engineer in Bangalore. I've spent more than nine years building things that run in production.
+I'm Argha, a backend engineer in Bangalore, with more than nine years of building things that run in production.
 
-Five of those years have been at **Motorola Solutions**, on the systems behind its push-to-talk service. I started on the provisioning portal and the device cloud (C#, Angular, AWS IoT). In 2026 I moved to the platform underneath: certificate-based sign-in on Keycloak, PostgreSQL backup tooling, and the multi-site test environments that other teams depend on. I've written Java, C#, TypeScript, Python and Bash along the way. The part I enjoy most is tracing a failure across services until the cause is one specific thing.
+Five of those years have been at **Motorola Solutions**, on the systems behind its push-to-talk service. The first four went into the provisioning portal and the device cloud (C#, Angular, AWS IoT). In 2026 the work moved to the platform underneath: certificate-based sign-in on Keycloak, PostgreSQL backup tooling, and the multi-site test environments that other teams depend on. The languages along the way: Java, C#, TypeScript, Python and Bash. The part I enjoy most is tracing a failure across services until the cause is one specific thing.
 
-I also build agent tooling: MCP servers, agents with guard rules written as code, and the knowledge systems they read from. I run a [24/7 autonomous agent](https://vesper.argha.dev/chat) with its own cognitive architecture, and I'm extracting those patterns into an open-source framework.
+The other half is agent tooling: MCP servers, agents with guard rules written as code, and the knowledge systems they read from. A [24/7 autonomous agent](https://vesper.argha.dev/chat) runs on my VPS, and its patterns are going into an open-source framework.
 
 For the full professional record, see my [CV](/cv).
 
