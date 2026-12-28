@@ -9,30 +9,28 @@ tags:
   - streaming
   - nestjs
   - architecture
-description: A working HLS video streaming proof of concept on an Oracle Always Free ARM server. Every mistake made along the way, and what actually worked.
+description: A working HLS video streaming proof of concept on an Oracle Always Free ARM server, the six bugs I hit while building it, and what I changed for each.
 ---
 
-_Part 1 of 2. Part 2: [From Self-Hosted HLS to Bunny Stream — What Changes and What Breaks](https://argha.dev/posts/from-self-hosted-hls-to-bunny-stream/)._
+_Part 1 of 2. Part 2: [From Self-Hosted HLS to Bunny Stream: What Changes and What Breaks](https://argha.dev/posts/from-self-hosted-hls-to-bunny-stream/)._
 
-A TVOD (transactional video-on-demand) platform — the kind where users buy tickets to watch movies instead of paying a monthly subscription. Think Apple TV rentals, not Netflix. The backend was coming along: NestJS monolith, PostgreSQL, JWT auth, movie catalog, ticket purchases, all test-driven. But the most important question was still open: _can the thing actually stream video?_
+I have been building the backend of a streaming platform for a freelance client. It is TVOD (transactional video-on-demand): users buy a ticket to watch a movie, the way Apple TV rentals work, and there is no monthly subscription. The backend was coming along: a NestJS monolith, PostgreSQL, JWT auth, a movie catalog, ticket purchases, all test-driven. One question was still open, and it was the most important one. Can the thing stream video?
 
-Design docs are comfortable. They describe CMAF packaging, multi-DRM with Widevine and FairPlay, CloudFront signed cookies, adaptive bitrate ladders. Everything sounds great on paper. But paper doesn't buffer.
+The design docs described CMAF packaging, multi-DRM with Widevine and FairPlay, CloudFront signed cookies and adaptive bitrate ladders. I had not run any of it.
 
-So a few days went into building a proof of concept. A real one — movie catalog, authentication, click play, video streams. Deployed on a server that costs nothing. It took longer than expected, about three days of building, debugging, and questioning various life choices. Here's everything that went wrong, and the few things that went right.
-
-**The headline:** three days, $0 hosting, six bugs that each cost hours. Shaka Player + HLS + Caddy + NestJS on an Oracle Always Free ARM server, fronted by a Cloudflare Tunnel.
+So I built a proof of concept: a movie catalog, authentication, click play, video streams. I deployed it on a server that costs nothing. It took longer than I expected, about three days of building and debugging. This post is my record of those three days, including the six bugs I hit on the way.
 
 ## Table of contents
 
-## Why a POC Before DRM
+## Why I Built a POC Before Adding DRM
 
-Multi-DRM (Widevine, FairPlay, PlayReady) is complex. Providers like PallyCon charge per license. AWS MediaConvert bills per minute of encoding. CloudFront bills per GB of egress. Before committing to any of that, the thing to prove was whether the _architecture_ works: reverse proxy routing, player integration, session lifecycle, the deployment pipeline.
+Multi-DRM (Widevine, FairPlay, PlayReady) is complex. Providers like PallyCon charge per license. AWS MediaConvert bills per minute of encoding. CloudFront bills per GB of egress. Before committing to any of that, I wanted to prove that the architecture works: the reverse proxy routing, the player integration, the session lifecycle and the deployment pipeline.
 
-Plain HLS without encryption validates all of this. DRM is a layer on top — a configuration change, not an architectural one.
+Plain HLS without encryption lets me check all of this. DRM is a layer on top, and I expected to add it later as configuration.
 
-## The Architecture That Matters
+## The Architecture I Wanted to Test
 
-Most streaming tutorials show how to use HLS.js or Video.js with a hardcoded manifest URL. That's not how production works. Production streaming has a same-origin architecture:
+The player does not get a hardcoded manifest URL. The design is same-origin:
 
 ![Single-origin reverse proxy routing browser traffic through Cloudflare Tunnel to Caddy, which serves frontend, API, and HLS segments under one domain](/assets/blog/streaming-architecture.svg)
 
@@ -43,20 +41,20 @@ Browser → single domain → Reverse Proxy
                             └── /content/*  → Media files (HLS segments)
 ```
 
-Everything behind one domain. No CORS. Same-origin cookies work without `SameSite=None`. CloudFront signed cookies (when added later) scope naturally to the domain. No preflight `OPTIONS` requests eating into the latency budget.
+Everything sits behind one domain, so there is no CORS. Same-origin cookies work without `SameSite=None`. CloudFront signed cookies (when added later) scope to the domain. There are no preflight `OPTIONS` requests eating into the latency budget.
 
-Caddy worked well as the reverse proxy here. The entire config is 25 lines.
+I used Caddy as the reverse proxy and it worked well here. The entire config is 25 lines.
 
 ## The Stack
 
-- **Backend:** NestJS 11, TypeORM, PostgreSQL 16 — same patterns as the main codebase so features can migrate without a rewrite
-- **Frontend:** React 19, Vite — two pages total (movie list + player)
-- **Player:** Shaka Player (Google, Apache 2.0) — handles HLS natively, supports DRM when needed later
-- **Proxy:** Caddy 2 — reverse proxy + static file server
-- **Media:** ffmpeg encoding Big Buck Bunny to HLS (Blender open movies are great test content)
-- **Infra:** Oracle ARM Always Free (4 OCPU, 24GB RAM), Cloudflare Tunnel, Docker Compose
+- Backend: NestJS 11, TypeORM, PostgreSQL 16. These are the same patterns as the main codebase, so features can migrate without a rewrite.
+- Frontend: React 19, Vite. Two pages in total (movie list and player).
+- Player: Shaka Player (Google, Apache 2.0). It handles HLS natively and supports DRM when I need it later.
+- Proxy: Caddy 2, as reverse proxy and static file server.
+- Media: ffmpeg encoding Big Buck Bunny to HLS. I find the Blender open movies good test content.
+- Infra: Oracle ARM Always Free (4 OCPU, 24GB RAM), Cloudflare Tunnel, Docker Compose.
 
-Total hosting cost: zero. The Oracle Always Free tier is genuinely free — not a trial, not a credit burn. Combined with Cloudflare Tunnel, that's HTTPS, DDoS protection, and a custom domain without exposing a single port.
+Total hosting cost is zero. The Oracle Always Free tier is free without a trial period or a credit balance that runs out. With Cloudflare Tunnel in front, I get HTTPS, DDoS protection and a custom domain without exposing a single port.
 
 ## The Stream Lifecycle
 
@@ -71,39 +69,41 @@ Before the player touches a manifest URL, the backend manages a session:
 
 This gives an audit trail: who watched what, when, for how long, and where they left off (for resume). In production, step 3 would also validate the user's ticket, check the rental window, enforce concurrent stream limits, and generate a signed cookie. The POC skips all of that, but the skeleton is identical.
 
-## Six Walls, Six Fixes
+## The Six Bugs
 
-### 1. TypeScript Path Aliases Die at Runtime
+### 1. Path Aliases Left in the Compiled Output
 
-The NestJS code uses `@/*` path aliases (`import { ResponseFactory } from '@/utils/response.factory.js'`). TypeScript compiles them happily. The output `dist/` directory still contains the `@/` references. Node.js has no idea what `@/` means.
+The NestJS code uses `@/*` path aliases (`import { ResponseFactory } from '@/utils/response.factory.js'`). TypeScript compiles them without complaint. The output `dist/` directory still contains the `@/` references, and Node.js has no idea what `@/` means.
 
-First attempt was `tsconfig-paths/register` as a runtime flag. It needs `tsconfig.json` in the Docker image with `baseUrl` pointing to the right place. Worked locally, broke in Docker. The issue: `baseUrl: "./"` resolves differently depending on the working directory.
+My first attempt was `tsconfig-paths/register` as a runtime flag. It needs `tsconfig.json` in the Docker image, with `baseUrl` pointing to the right place. That worked on my machine and broke in Docker. The cause was `baseUrl: "./"`, which resolves differently depending on the working directory.
 
-**What worked:** `tsc-alias` — a post-build step that rewrites path aliases to relative imports in the compiled JavaScript. One line: `"build": "nest build && tsc-alias"`. The output is self-contained, no runtime path resolution needed.
+I switched to `tsc-alias`, a post-build step that rewrites path aliases to relative imports in the compiled JavaScript. It is one line: `"build": "nest build && tsc-alias"`. The output is self-contained and needs no path resolution at runtime.
 
-### 2. Your UUID Isn't a UUID
+### 2. A Seed UUID With a Letter That Is Not Hex
 
-PostgreSQL validates UUID format strictly. The test seed data had `u1000000-0000-4000-a000-000000000001`. Looks UUID-ish, right? No. UUIDs are hexadecimal — characters `0-9` and `a-f` only. The `u` is invalid.
+PostgreSQL validates UUID format strictly. My test seed data had `u1000000-0000-4000-a000-000000000001`. To me it looked like a UUID. UUIDs are hexadecimal, so only the characters `0-9` and `a-f` are allowed, and the `u` is invalid.
 
-The error message (`invalid input syntax for type uuid`) doesn't say _which character_ is wrong. Took an embarrassingly long stare before spotting the `u` prefix.
+The error message (`invalid input syntax for type uuid`) does not say which character is wrong. I stared at the value for about twenty minutes before I spotted the `u` prefix.
 
-**Fix:** Changed the prefix from `u1` to `c1`. A two-character fix that cost twenty minutes.
+I changed the prefix from `u1` to `c1`. Two characters.
 
-### 3. Docker Volumes and Symlinks Don't Mix
+### 3. Symlinked Media Missing Inside the Container
 
-One test video was encoded, and three other movie IDs were symlinked to the same HLS output. On the host: perfect. Inside the Docker container: all symlinks resolve to nothing.
+I had encoded one test video and symlinked three other movie IDs to the same HLS output. On the host this worked. Inside the Docker container, all the symlinks resolved to nothing.
 
-Docker bind mounts don't follow absolute symlinks because the target path (`/home/ubuntu/infra/apps/...`) doesn't exist inside the container. Relative symlinks didn't help either — Caddy's file server doesn't follow those.
+As far as I can tell, the bind mount could not follow the absolute symlinks because the target path (`/home/ubuntu/infra/apps/...`) does not exist inside the container. I tried relative symlinks next and they did not help either. My reading at the time was that Caddy's file server does not follow those. I have not confirmed it.
 
-**What worked:** `cp -r`. Just copy the files. It's a POC, the test content is 60MB. Sometimes the unglamorous solution is the right one.
+In the end I used `cp -r` and copied the files. It is a POC and the test content is 60MB.
 
-### 4. The 404 That Lasted Forever
+### 4. A Cached 404 on the Manifest
 
-This one hurt. The Caddy config had `Cache-Control: max-age=31536000, immutable` on all files under `/content/*` — because HLS segments are immutable once encoded. Sounds reasonable.
+This is the bug that cost me the most. My Caddy config had `Cache-Control: max-age=31536000, immutable` on all files under `/content/*`. My reasoning was that HLS segments do not change once encoded.
 
-The problem: the proxy was deployed _before_ the media files existed. The browser requested the manifest, got a 404, and cached that 404 with `immutable`. Chrome interpreted this as "this resource will never change, don't even ask the server again." Hard refresh didn't help. Force reload didn't help. The only fix was clearing the entire browser cache.
+I had deployed the proxy before the media files existed. The browser requested the manifest and got a 404. After the files were in place, Chrome still showed the 404. Hard refresh did not help. Force reload did not help. Only clearing the entire browser cache did.
 
-**The real fix:** Split cache policies by file type.
+As far as I can tell, Chrome had cached the 404 along with the `immutable` header and took it to mean that the resource will not change, so it did not ask the server again.
+
+I split the cache policies by file type:
 
 ```
 @segments path_regexp \.ts$
@@ -113,13 +113,17 @@ header @segments Cache-Control "max-age=31536000, immutable"
 header @manifests Cache-Control "no-cache"
 ```
 
-Segments are genuinely immutable — cache them forever. Manifests can change (different bitrates, updated content) — never cache them. A timestamp query parameter on manifest URLs in the player adds extra insurance.
+Segments do not change after encoding, so they are cached for a year. Manifests can change (different bitrates, updated content), and a manifest is a pointer to other resources, so they get `no-cache`. The player also puts a timestamp query parameter on manifest URLs as a second guard.
 
-**Lesson:** Never apply `immutable` caching to resources that might not exist yet. And never apply it to resources that serve as _pointers_ to other resources (which is what manifests are).
+I now keep `immutable` off manifests, and off any path where the file may not exist yet at the time of deploy.
 
-### 5. The Fetch Wrapper That Ate Its Own Headers
+### 5. A Fetch Wrapper That Dropped Content-Type
 
-The API client had this pattern:
+The stream initiate call was failing validation with "movieId must be a UUID." The movie ID was reaching the server as `undefined`.
+
+I spent a lot of time debugging the wrong thing. I checked the movie IDs, the database queries and the entity mappings. Then I saw that the request body was empty on the server side.
+
+My API client had this pattern:
 
 ```js
 const res = await fetch(path, {
@@ -128,11 +132,9 @@ const res = await fetch(path, {
 });
 ```
 
-Spot the bug? The `...options` spread includes `options.headers`, which _replaces_ the merged headers object. When calling an authenticated endpoint, the `Authorization` header survived but `Content-Type: application/json` got dropped. The server couldn't parse the request body. The movie ID came through as `undefined`. The validation returned "movieId must be a UUID."
+The `...options` spread comes second and it includes `options.headers`, which replaces the merged headers object. On an authenticated endpoint, the `Authorization` header survived but `Content-Type: application/json` was dropped. Without it the server could not parse the request body.
 
-A lot of time went into debugging the wrong thing — checking movie IDs, database queries, entity mappings — before realizing the request body was just empty.
-
-**Fix:** Destructure headers before spreading:
+I now destructure the headers before spreading:
 
 ```js
 const { headers: optHeaders, ...rest } = options;
@@ -142,54 +144,52 @@ const res = await fetch(path, {
 });
 ```
 
-### 6. Shaka Player vs. React Lifecycle
+### 6. Shaka Player Initialising Before the Video Element Mounted
 
-The initial player component was a tangle of `useEffect` hooks and `useCallback` with stale closures. The flow was: fetch movie, check auth, if logged in call `startPlayback()`. But `startPlayback` was a `useCallback` that captured `token` at creation time. After login, the state updated, the component re-rendered, but the callback still held the old null token.
+My first player component was a tangle of `useEffect` hooks and `useCallback` with stale closures. The flow was: fetch the movie, check auth, and if logged in call `startPlayback()`. But `startPlayback` was a `useCallback` that captured `token` at creation time. After login the state updated and the component re-rendered, but the callback still held the old null token.
 
-Worse: the `<video>` element was conditionally rendered. When the auth state changed, the effect tried to initialize Shaka Player on a ref that pointed to nothing — the video element hadn't mounted yet.
+There was a second problem, and it was worse. I was rendering the `<video>` element conditionally. When the auth state changed, the effect tried to initialize Shaka Player on a ref that pointed to nothing, because the video element had not mounted yet.
 
-**What worked:** Stop fighting React's lifecycle and model the player as an explicit state machine:
+I rewrote the player as an explicit state machine:
 
-1. **Loading** — fetching movie data (no video element)
-2. **Login** — showing auth form (no video element)
-3. **Ready** — showing movie details + Play button (no video element)
-4. **Playing** — `<video>` element mounted, Shaka initializes via a dedicated `useEffect`
+1. **Loading**: fetching movie data (no video element)
+2. **Login**: showing auth form (no video element)
+3. **Ready**: showing movie details + Play button (no video element)
+4. **Playing**: `<video>` element mounted, Shaka initializes via a dedicated `useEffect`
 
-Each state renders a completely different component tree. The video element only exists in the DOM when the player is actually playing. Shaka Player initialization runs in a `useEffect` that depends on the `playing` state. No stale closures, no refs to unmounted elements.
+Each state renders a different component tree. The video element exists in the DOM only in the playing state. Shaka Player initialization runs in a `useEffect` that depends on the `playing` state. That removed the stale closures and the refs to unmounted elements.
 
-## Infrastructure Isolation
+## Keeping the POC Isolated on a Shared VPS
 
-The POC runs on the same VPS that hosts monitoring (Uptime Kuma), analytics (Umami), and log viewer (Dozzle). But it needed full isolation — its own database, no access to other services' credentials.
+The POC runs on the same VPS that hosts my monitoring (Uptime Kuma), analytics (Umami) and log viewer (Dozzle). I wanted it isolated from all of that, with its own database and no access to the other services' credentials.
 
-Docker Compose networks make this clean. The POC has its own network (`poc-internal`) with its own PostgreSQL container. The proxy container joins both `poc-internal` (to reach the backend) and the shared `web` network (so Cloudflare Tunnel's `cloudflared` container can route traffic to it).
+I did this with Docker Compose networks. The POC has its own network (`poc-internal`) with its own PostgreSQL container. The proxy container joins both `poc-internal` (to reach the backend) and the shared `web` network (so Cloudflare Tunnel's `cloudflared` container can route traffic to it).
 
-The backend can talk to `poc-postgres` but cannot discover or connect to the shared `postgres` on the infrastructure network. Different network, different credentials, clean boundary.
+The backend can talk to `poc-postgres` but cannot discover or connect to the shared `postgres` on the infrastructure network. The network is different and so are the credentials.
 
-## What the POC Proved
+## What the POC Confirmed
 
-After three days of building, deploying, breaking, and fixing, the POC confirmed the things that mattered:
+After the three days, four things were confirmed for me.
 
-**Same-origin reverse proxy works for streaming.** The Caddy config is trivial. Frontend, API, and media all live behind one domain. When CloudFront signed cookies come in later, they'll scope to this domain automatically.
+The same-origin reverse proxy works for streaming. The Caddy config is short. Frontend, API and media all live behind one domain. When CloudFront signed cookies come in later, I expect them to scope to this domain.
 
-**Shaka Player just works.** Point it at an HLS manifest, call `player.load()`, video plays with adaptive bitrate. Adding DRM is a configuration change — pass a license server URL and a token. The player integration doesn't change.
+Shaka Player needed very little from me. I point it at an HLS manifest, call `player.load()`, and the video plays with adaptive bitrate. As I understand it, adding DRM means passing a license server URL and a token in the player configuration, and the rest of the player integration stays as it is. I have not tried this yet.
 
-**Stream sessions give a foundation.** The `stream_sessions` table tracks every playback: who, what, when, how long, last position. This enables resume playback, concurrent stream limits, analytics, and forensic watermarking — all without changing the session model.
+The stream sessions give me a base to build on. The `stream_sessions` table tracks every playback: who, what, when, how long, last position. As far as I can tell, resume playback, concurrent stream limits, analytics and forensic watermarking can all be built on it without changing the session model.
 
-**The deployment pipeline is repeatable.** Docker Compose on an ARM VPS with Cloudflare Tunnel. Build, push, pull, `docker compose up`. The whole thing runs on 24GB of free ARM compute.
+The deployment is repeatable. It is Docker Compose on an ARM VPS with Cloudflare Tunnel: build, push, pull, `docker compose up`. The whole thing runs on the free ARM instance with 24GB of RAM.
 
-## What's Next
+## What Is Still Open
 
-The POC streams unencrypted HLS. Production needs:
+The POC streams unencrypted HLS. Production needs more, and none of the following is in the POC. This was the plan when I wrote this post. In Part 2 the delivery layer went to Bunny Stream.
 
-- **DRM** — PallyCon for multi-DRM (Widevine L1 on Android, FairPlay on Apple, PlayReady on Edge). This is a configuration layer on top of the existing player and manifest setup.
-- **Encoding pipeline** — AWS MediaConvert with SPEKE v2 for DRM key exchange. Content encrypted once, served via both HLS and DASH manifests (CMAF).
-- **CDN** — CloudFront with signed cookies scoped to the rental window. The reverse proxy architecture makes this a routing change, not an application change.
-- **Payments** — Stripe integration with the existing ticket model. Purchase creates a ticket, playback validates the ticket.
+- DRM: PallyCon for multi-DRM (Widevine L1 on Android, FairPlay on Apple, PlayReady on Edge). This is a configuration layer on top of the existing player and manifest setup.
+- Encoding pipeline: AWS MediaConvert with SPEKE v2 for DRM key exchange. Content is encrypted once and served via both HLS and DASH manifests (CMAF).
+- CDN: CloudFront with signed cookies scoped to the rental window. With the reverse proxy already in place, I expect this to be a routing change.
+- Payments: Stripe integration with the existing ticket model. Purchase creates a ticket, playback validates the ticket.
 
-Those are known problems with known solutions. The POC was about answering the question that _didn't_ have a known answer: does the architecture hold up when real bytes flow through it?
-
-Turns out, it does. After enough debugging.
+These are known problems with known solutions. The question that had no known answer for me was whether the architecture holds up when real bytes flow through it, and after the debugging above, it does.
 
 ---
 
-_Continue to Part 2: [From Self-Hosted HLS to Bunny Stream — What Changes and What Breaks](https://argha.dev/posts/from-self-hosted-hls-to-bunny-stream/)._
+_Continue to Part 2: [From Self-Hosted HLS to Bunny Stream: What Changes and What Breaks](https://argha.dev/posts/from-self-hosted-hls-to-bunny-stream/)._

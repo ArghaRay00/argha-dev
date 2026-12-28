@@ -11,10 +11,12 @@ tags:
   - oidc
   - identity
   - security
-description: "The requests behind a Keycloak sign-in with the authorization code flow and PKCE: the endpoints, the three tokens, the default lifetimes, and the checks an API runs on each access token."
+description: "A reference note: the requests behind a Keycloak sign-in with the authorization code flow and PKCE: the endpoints, the three tokens, the default lifetimes, and the checks an API runs on each access token."
 ---
 
-A Keycloak sign-in is two HTTP requests from the application and one login page from Keycloak. This post follows a browser application through the authorization code flow with PKCE, and then follows the access token into an API. The example is an online shop. The realm is `shop`, the browser application is the client `shop-web`, and the API it calls is `orders-api`.
+At work I build sign-in on Keycloak for a push-to-talk service. This is a reference note on the public part of that subject: the requests in one sign-in with the authorization code flow and PKCE, and the checks an API runs on the access token. I wrote it from the Keycloak documentation and source code. Nothing in it comes from the system at work, and the tokens and responses shown are samples in the documented format, not output I captured.
+
+A Keycloak sign-in is two HTTP requests from the application and one login page from Keycloak. The example is a made-up online shop. The realm is `shop`, the browser application is the client `shop-web`, and the API it calls is `orders-api`.
 
 ![Sequence of a Keycloak sign-in. The application sends the browser to the auth endpoint with a code challenge. Keycloak shows its login page and redirects back with a code. The application posts the code and the code verifier to the token endpoint and gets an access token, a refresh token and an ID token. It sends the access token to orders-api with GET /orders. The API reads Keycloak's public keys from the certs endpoint and answers with the orders.](/assets/blog/keycloak-sign-in-flow.svg)
 
@@ -102,7 +104,7 @@ Keycloak hashes the verifier and compares it with the challenge from request one
 
 ## Lifetimes
 
-A new realm starts with these values, under Realm settings, in the Sessions and Tokens tabs:
+A new realm starts with these values, under Realm settings, in the Sessions and Tokens tabs. The admin guide does not list the defaults, so I took them from the Keycloak source (`Constants.java`):
 
 | Setting | Default | Effect |
 |---|---|---|
@@ -142,7 +144,7 @@ An API can check the token without a call to Keycloak:
 
 4. Check that `aud` contains the API's own name, here `orders-api`.
 
-Step 4 fails on a fresh setup. The `aud` value above is `account`, because the user holds roles of Keycloak's own account client. `orders-api` is missing. Add an audience mapper to the client, or to a client scope, with `orders-api` as the included audience. The API then finds its name in `aud`.
+Step 4 fails on a fresh setup, going by how the admin guide describes the default audience mapping. The `aud` value above is `account`, because the user holds roles of Keycloak's own account client. `orders-api` is missing. Add an audience mapper to the client, or to a client scope, with `orders-api` as the included audience. The API then finds its name in `aud`.
 
 ![Two access tokens sent to orders-api. The first has aud set to account and the API rejects it. The second has aud set to account and orders-api, after an audience mapper, and the API accepts it. Signature, iss and exp pass for both.](/assets/blog/keycloak-aud-check.svg)
 
@@ -158,7 +160,7 @@ An API that needs the answer at once can ask Keycloak about each token:
 POST /realms/shop/protocol/openid-connect/token/introspect
 ```
 
-The call needs the credentials of a confidential client. Since Keycloak 26.6.2 that client must also be in the token's `aud`, or the answer is `"active": false` for every token. Keycloak answers with the active state of the token. The price is one request to Keycloak for each API request, or a cache with its own delay. A shorter Access Token Lifespan is the other option, and it costs more refresh calls.
+The call needs the credentials of a confidential client. The upgrading guide says that since Keycloak 26.6.2 that client must also be in the token's `aud`, or the answer is `"active": false` for every token. Keycloak answers with the active state of the token. I have not tested how soon after a logout that answer changes. The price is one request to Keycloak for each API request, or a cache with its own delay. A shorter Access Token Lifespan is the other option, and it costs more refresh calls.
 
 ## Single sign-on and logout
 

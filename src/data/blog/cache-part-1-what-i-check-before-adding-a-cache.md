@@ -11,10 +11,10 @@ tags:
   - postgres
   - architecture
   - performance
-description: "The break-even math, five access patterns, and the checklist that comes before adding a cache. Most of the time the answer is no, and the work is upstream of the cache."
+description: "A reference note: the break-even hit rate for a cache, how to measure the three numbers behind it, five access patterns, and six checks before adding one."
 ---
 
-Adding a cache only pays off when the hit rate beats `c / s`, where `c` is the cache lookup cost and `s` is the source cost. The math is one line. Run it first.
+This is a reference note on what to check before adding a cache. The first check is the break-even hit rate: a cache pays off only when the hit rate is above `c / s`, where `c` is the cache lookup cost and `s` is the source cost.
 
 ## The break-even hit rate
 
@@ -43,13 +43,15 @@ That is the break-even hit rate. Below it, the cache makes the system slower tha
 
 ![Latency vs hit rate. The no-cache line is flat at s. The with-cache line goes from c+s at h=0 down to c at h=1. They cross at h = c/s; below that point the cache hurts, above it the cache helps.](/assets/blog/cache-1-breakeven.svg)
 
-**Slow source.** A Postgres query takes 10ms. A Redis GET on the same network takes 0.5ms. Break-even: `0.5 / 10 = 5%`. Almost any cache helps. The math is forgiving.
+Three cases show how the threshold moves. The numbers in them are made up for the arithmetic; none of them is a measurement.
 
-**Fast source.** A Postgres query takes 1ms, the kind of latency you get from a primary-key lookup with a warm buffer pool. A Redis GET takes 0.5ms. Break-even: `0.5 / 1 = 50%`. The cache must serve at least half the traffic from memory to break even.
+**Slow source.** Say a Postgres query takes 10ms and a Redis GET on the same network takes 0.5ms. Break-even: `0.5 / 10 = 5%`. Any hit rate above 5% pays.
 
-**Bad case.** A Postgres query takes 0.5ms. A Redis GET takes 0.5ms because the connection pool is cold or the cache lives across an availability zone. Break-even: 100%. The cache cannot help. Adding it always makes the system slower.
+**Fast source.** Say a Postgres query takes 1ms, the kind of latency you get from a primary-key lookup with a warm buffer pool, and a Redis GET takes 0.5ms. Break-even: `0.5 / 1 = 50%`. The cache must serve at least half the traffic from memory to break even.
 
-This is also the formula that explains why caches in front of `SELECT * FROM users WHERE id = ?` do not pay off in well-tuned systems. The primary-key lookup is already fast. The cache lookup is in the same order of magnitude. The hit rate cannot move the average below the source latency.
+**Bad case.** Say a Postgres query takes 0.5ms, and a Redis GET also takes 0.5ms because the connection pool is cold or the cache lives across an availability zone. Break-even: 100%. At any hit rate below 100% the cache adds latency.
+
+The same formula applies to a cache in front of `SELECT * FROM users WHERE id = ?`. When the primary-key lookup is already fast and the cache lookup is in the same order of magnitude, the break-even hit rate is close to 100%, and the hit rate cannot move the average below the source latency.
 
 ## Measuring `c`, `s`, and `h` in practice
 
@@ -63,7 +65,7 @@ The break-even check needs three numbers, all measured from the application's po
 redis-cli -h <redis-host> -p <port> --latency
 ```
 
-Run this from the application machine, not from the Redis box. The `avg` line includes the network hop you pay for. Stop with Ctrl-C after a couple of minutes.
+Run this from the application machine, so that the `avg` line includes the network hop the application pays for. Stop with Ctrl-C after a couple of minutes.
 
 **Distribution:**
 
@@ -72,7 +74,7 @@ redis-cli -h <redis-host> -p <port> --latency-history -i 5
 redis-cli -h <redis-host> -p <port> --latency-dist
 ```
 
-Five-second samples plus a histogram. Useful when the median looks fine but the tail is bad.
+These give five-second samples and a histogram. They are useful when the median looks fine but the tail is bad.
 
 **Most accurate (instrument the application):**
 
@@ -86,7 +88,7 @@ Wrap `cache.get()` with a timing histogram in whatever metrics stack is in place
 EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM users WHERE id = $1;
 ```
 
-Run on production-shaped data, not an empty test database. Reports plan time, execution time, and buffer hits and reads. One data point only.
+Run it on production-shaped data and avoid an empty test database. It reports plan time, execution time, and buffer hits and reads. This is one data point only.
 
 **Aggregated production data with `pg_stat_statements`:**
 
@@ -104,11 +106,11 @@ ORDER BY mean_exec_time DESC
 LIMIT 20;
 ```
 
-True production latency averaged over real calls. Better signal than `EXPLAIN ANALYZE` in a quiet window.
+This is production latency averaged over real calls, which is a better signal than one `EXPLAIN ANALYZE` in a quiet window.
 
 **Synthetic load with `pgbench`:**
 
-The number that matters is `s` while the system is busy, not at 3 AM. Either measure during peak, or generate load:
+`s` has to be the latency while the system is busy. Either measure during peak, or generate load:
 
 ```
 pgbench -c 50 -j 4 -T 60 -f your_query.sql my_database
@@ -116,7 +118,7 @@ pgbench -c 50 -j 4 -T 60 -f your_query.sql my_database
 
 ### `h`: hit rate
 
-`h` is the third leg. Even when `c / s` is favourable, the cache loses if the access pattern cannot reach the threshold.
+Even when `c / s` is favourable, the cache does not pay if the access pattern cannot reach the threshold.
 
 **Sample the access pattern for 5 minutes:**
 
@@ -143,7 +145,7 @@ Take the access trace, run it through a fixed-size LRU or LFU cache simulator (a
 
 ### A worked example
 
-A `GET /api/users/{id}` endpoint, with numbers from production telemetry:
+A `GET /api/users/{id}` endpoint, with example numbers:
 
 - p50 cache lookup `c` = 0.4 ms
 - p50 source query `s` = 6 ms (Postgres index scan, warm pool)
@@ -153,21 +155,21 @@ Break-even: `0.4 / 6 = 0.067`, or **6.7%**.
 
 Projected hit rate: 12,000 distinct keys against 80,000 reads gives roughly `1 - 12,000 / 80,000 = 85%` once the cache is warm and large enough to hold the keys. Halve that for safety: about 42%.
 
-Well above 6.7%, so the cache pays. Average per-request cost drops from 6 ms to `0.4 + (1 - 0.85) * 6 = 1.3 ms`, a 4.6 ms saving per request and roughly 78% latency reduction at p50.
+Both 85% and 42% are above 6.7%, so the cache pays. At 85%, average per-request cost drops from 6 ms to `0.4 + (1 - 0.85) * 6 = 1.3 ms`, a 4.7 ms saving per request and roughly 78% latency reduction at p50.
 
-## A cache is a bet you are willing to lose
+## Two conditions on the data
 
 Once the math passes, two conditions still need to hold for the data going into the cache.
 
-**You are willing to lose it.** The cache disappears, you serve from the source, the system keeps working. If the data must survive a restart, the cache is not the right home. Session state pretending to be a cache is the canonical violation. People log in, the cluster restarts, and they all lose their sessions. That is not a cache. It is a database with the wrong durability profile.
+**You are willing to lose it.** The cache disappears, you serve from the source, the system keeps working. If the data must survive a restart, the cache is the wrong home for it. Session state is one example. If sessions live only in the cache and the cluster restarts, every logged-in user loses the session. Data like that needs a store with durability.
 
-**You are willing to be wrong about it.** The cache returns a value that was correct ten seconds ago. If the business logic cannot tolerate stale reads, the consistency model is the upstream problem; the cache is a downstream decision. A pricing service that caches for an hour and serves yesterday's price during a flash sale is a consistency bug dressed in cache clothing.
+**You are willing to be wrong about it.** The cache returns a value that was correct ten seconds ago. If the business logic cannot tolerate stale reads, the consistency model has to be settled before the cache. One example is a pricing service that caches for an hour and serves an out-of-date price during a flash sale. That is a consistency bug.
 
-When you add a cache, you trade durability and consistency for latency. Be specific about which trade you are making, and by how much.
+A cache trades durability and consistency for latency. Write down which of the two is being traded, and by how much.
 
-## Five patterns
+## Five access patterns
 
-Five patterns cover most of what you will build. The first four are common; refresh-ahead shows up in CDN and read-heavy systems.
+This section covers five access patterns. The fifth, refresh-ahead, shows up in CDNs and read-heavy systems.
 
 ### Cache-aside (lazy loading)
 
@@ -186,15 +188,15 @@ def get_user(user_id):
     return val
 ```
 
-Reach for this first when in doubt. It survives cache outages. It works with any client. Three things to know before shipping it.
+Cache-aside is the default choice here, for two reasons: it survives cache outages, and it works with any client. Three things to know before shipping it.
 
 **Two round trips on a miss.** GET, DB query, SET. The SET can be fire-and-forget if you are willing to sometimes return a value to the user without populating the cache.
 
-**The GET-then-SET race.** Two readers can both miss, both query the source, both write to the cache. The cache eventually settles, but the source takes 2x the load during the cold window. For hot keys at high concurrency, this becomes a thundering herd. The fix is single-flight: a per-key lock that lets only one request fetch from the source at a time. Go ships this in `golang.org/x/sync/singleflight`. Java has `Caffeine`'s `LoadingCache`. Python teams roll their own with a Redis SETNX lock or an in-process lock keyed by cache key. Part 8 of this series covers it.
+**The GET-then-SET race.** Two readers can both miss, both query the source, both write to the cache. The cache eventually settles, but the source takes 2x the load during the cold window. For hot keys at high concurrency, this becomes a thundering herd. The fix is single-flight: a per-key lock that lets only one request fetch from the source at a time. Go ships this in `golang.org/x/sync/singleflight`. Java has `Caffeine`'s `LoadingCache`. In Python it can be built with a Redis SETNX lock or an in-process lock keyed by cache key. Part 8 of this series covers it.
 
 ![Thundering herd: five app instances all miss the cold cache key simultaneously and all five queries land on the source at once. Single-flight collapses this to one fetch.](/assets/blog/cache-1-thundering-herd.svg)
 
-**Cache failure handling.** When Redis is unavailable, every read becomes a miss. Every miss tries to write to the cache, which fails, which costs another round trip. Decide before deploy whether you fall through to the source on cache failure or return an error. Both are valid. Discovering the answer during an incident is not.
+**Cache failure handling.** When Redis is unavailable, every read becomes a miss. Every miss tries to write to the cache, which fails, which costs another round trip. Decide before deploy whether you fall through to the source on cache failure or return an error. Both are valid.
 
 ### Read-through
 
@@ -223,9 +225,9 @@ def update_user(user_id, data):
     )
 ```
 
-The cache stays consistent with the source on write. Writes pay the sum of both latencies, not the max. Most write-through implementations are sequential.
+The cache stays consistent with the source on write. When the implementation is sequential, each write pays the sum of both latencies.
 
-If the source write fails after the cache write, the cache and source diverge. The fix is a compensating action on failure: invalidate the cache key, retry the source write, or both. The compensating logic has to live inside the cache adapter, not in application code, otherwise the inconsistency window leaks.
+If the source write fails after the cache write, the cache and source diverge. The fix is a compensating action on failure: invalidate the cache key, retry the source write, or both. The compensating logic has to live inside the cache adapter. If it is left to application code, the inconsistency window leaks.
 
 ### Write-behind (write-back)
 
@@ -237,7 +239,7 @@ def update_user(user_id, data):
     # the source gets updated by a background flush
 ```
 
-Writes feel fast. The system loses the most recent writes if the cache dies before flushing. The flush timing is not deterministic, so bugs that depend on it are hard to reproduce. Reserve write-behind for data that can be lost (analytics counters, telemetry) and keep it away from data that cannot (anything financial, anything legally tracked).
+Writes return fast. The system loses the most recent writes if the cache dies before flushing. The flush timing is not deterministic, so bugs that depend on it are hard to reproduce. Reserve write-behind for data that can be lost (analytics counters, telemetry) and keep it away from data that cannot (anything financial, anything legally tracked).
 
 ### Refresh-ahead
 
@@ -252,15 +254,15 @@ def get_article(article_id):
     return val
 ```
 
-This is what CDNs do with stale-while-revalidate. It hides cold-start latency for known-hot keys. It costs background traffic to the source even when nobody is reading, which is fine for a few hot articles and ruinous for a cache full of long-tail keys.
+This is what CDNs do with stale-while-revalidate. It hides cold-start latency for known-hot keys. It costs background traffic to the source even when nobody is reading, which is acceptable for a few hot articles and expensive for a cache full of long-tail keys.
 
-### The point of naming the pattern
+### What a design statement includes
 
-The pattern is the design decision. The technology is downstream of it. "We use Redis" is not a design. "We use cache-aside with a 5-minute TTL, single-flight on misses, version-keyed invalidation, and fall-through to the source on cache failure" is a design.
+The pattern is the design decision, and the choice of technology follows from it. A design statement names the pattern and its parameters, for example: "We use cache-aside with a 5-minute TTL, single-flight on misses, version-keyed invalidation, and fall-through to the source on cache failure." "We use Redis" names only the technology.
 
-## The checklist before shipping
+## Six checks before adding a cache
 
-Six checks before adding a cache to any path.
+Go through these six checks before adding a cache to a path.
 
 1. **Profile first.** Find the bottleneck. The slow piece might be serialization, network, or application code instead of the database. If the database is not the slow piece, a cache cannot help.
 
@@ -268,17 +270,17 @@ Six checks before adding a cache to any path.
 
 3. **Pick the access pattern.** Cache-aside, read-through, write-through, write-behind, refresh-ahead. The pattern dictates the failure modes that need handling.
 
-4. **Decide what stale means.** Name a number, from a few seconds to an hour. That number becomes a TTL or an invalidation policy. Anything else is the same answer in different words.
+4. **Decide what stale means.** Name a number, from a few seconds to an hour. That number becomes a TTL or an invalidation policy.
 
-5. **Estimate the cost of a cold cache.** A redeploy empties the cache. A network blip empties the cache. The source has to survive that without falling over. If it cannot, the cache is a single point of failure with extra steps.
+5. **Estimate the cost of a cold cache.** A redeploy empties the cache. A network blip empties the cache. The source has to survive that without falling over. If it cannot, the cache has become a single point of failure.
 
-6. **Pick the failure mode.** Write down what happens when the cache is down, before shipping the change. The team should know the failure mode of the cache the same way it knows the failure mode of the database.
+6. **Pick the failure mode.** Write down what happens when the cache is down, before shipping the change, so that the team knows it the same way it knows the failure mode of the database.
 
-If every answer is clean, the cache goes in. If any answer is fuzzy, fix the upstream issue first.
+If any answer is unclear, fix that before adding the cache.
 
 ## What this series covers
 
-Eight parts on cache as a system. Each post focuses on a part of Redis worth going back to or a failure mode that keeps recurring.
+The series has eight parts on cache as a system. Each part covers one area of Redis or one failure mode, and each stands alone.
 
 - **Part 2:** Eviction policies, and why sampled LRU lies to you
 - **Part 3:** Hot keys, and three ways to find them
@@ -287,5 +289,3 @@ Eight parts on cache as a system. Each post focuses on a part of Redis worth goi
 - **Part 6:** Client-side caching with RESP3
 - **Part 7:** Pipelining, multiplexing, connection pooling
 - **Part 8:** Cache invalidation in practice
-
-Each post stands alone. Read the ones that match what you are debugging this week.

@@ -10,10 +10,12 @@ tags:
   - pgbackrest
   - backup
   - database
-description: "A pgBackRest setup from the first config file to a point-in-time restore: WAL archiving, the three backup types, retention, and the files each restore reads."
+description: "A reference note: a pgBackRest setup from the first config file to a point-in-time restore: WAL archiving, the three backup types, retention, and the files each restore reads."
 ---
 
-pgBackRest copies a PostgreSQL data directory and its WAL files to a repository, and restores from them. This post goes from an empty config file to a point-in-time restore. The example is the orders database of an online shop: PostgreSQL 16 on one host, with a stanza named `orders`.
+At work I built a backup tool around pgBackRest for a large PostgreSQL service. This is a reference note on pgBackRest itself, written from its public documentation: the setup, the three backup types, retention and a point-in-time restore. Nothing in it comes from the system at work, and I have not pasted output from a real run.
+
+pgBackRest copies a PostgreSQL data directory and its WAL files to a repository, and restores from them. The example is a made-up orders database of an online shop: PostgreSQL 16 on one host, with a stanza named `orders`.
 
 ## Two config files
 
@@ -46,7 +48,7 @@ pgbackrest --stanza=orders stanza-create
 pgbackrest --stanza=orders check
 ```
 
-`check` forces a WAL switch and waits for that WAL file to reach the repository. A pass means the archive command works from end to end. Run it before the first backup.
+`check` forces a WAL switch and waits for that WAL file to reach the repository. A pass means the archive command works from end to end, so it belongs before the first backup.
 
 ## Three backup types
 
@@ -112,7 +114,7 @@ The restore writes a `restore_command` into `postgresql.auto.conf` and creates `
 
 ## Restore to a point in time
 
-Someone ran `DROP TABLE orders` at 10:32. Restore to one minute before it:
+Take a made-up case: the `orders` table is dropped at 10:32. The restore goes to one minute before it:
 
 ```
 pgbackrest --stanza=orders --delta \
@@ -130,6 +132,8 @@ A restore to an earlier point puts the server on a new timeline.
 
 ## Options that change the cost
 
+These six change the time, the cost or the load of a backup. I am leaving out Patroni, block incremental backups and the stanza upgrade commands.
+
 | Option | Effect |
 |---|---|
 | `process-max=4` | Four processes compress and copy in parallel. The backup finishes sooner and uses more CPU and I/O on the database host. |
@@ -143,7 +147,7 @@ A second repository (`repo2-path`, `repo2-type` and so on) holds a second copy. 
 
 ## Test the restore
 
-A backup that `info` lists as complete can still fail to restore: a missing passphrase, a WAL gap, or a target host with less disk than the source. A restore to a spare host, on a schedule, finds these before the day the restore is needed. Time it. That number is the recovery time for a database of that size.
+A backup that `info` lists as complete can still fail to restore: a missing passphrase, a WAL gap, or a target host with less disk than the source. A restore to a spare host, on a schedule, finds these before the day the restore is needed. The time that restore takes is the recovery time for a database of that size. I have no public figure of my own to put here.
 
 ## Sources
 
