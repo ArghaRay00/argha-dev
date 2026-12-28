@@ -14,9 +14,12 @@ import { SOCIALS } from "@/constants";
 const posts = await getCollection("blog");
 
 const sortedPosts = getSortedPosts(posts);
-const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
-const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
-const allPosts = [...featuredPosts, ...recentPosts];
+// Newest first by publish date. Featured posts get no special place.
+const allPosts = [...sortedPosts].sort(
+  (a, b) =>
+    new Date(b.data.pubDatetime).getTime() -
+    new Date(a.data.pubDatetime).getTime()
+);
 ---
 
 <Layout title="Argha Ray | Senior Software Engineer: IAM, Keycloak, PostgreSQL" description="Argha Ray, Senior Software Engineer at Motorola Solutions in Bangalore. Sign-in (IAM, SSO, Keycloak), PostgreSQL backups (pgBackRest) and high availability for a push-to-talk service, plus AI agents.">
