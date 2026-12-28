@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="350" viewBox="0 0 920 350">
+<defs><marker id="arrow-3d444d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3d444d"/></marker><marker id="arrow-2f9e55" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2f9e55"/></marker></defs>
+<rect x="0.5" y="0.5" width="919" height="349" rx="12" fill="#ffffff" stroke="#e3e5e8"/>
+<text x="32" y="42" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#1f2328" text-anchor="start" font-weight="700">Point-in-time restore</text>
+<text x="32" y="66" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#5f6772" text-anchor="start" font-weight="400">The orders table was dropped at 10:32. The restore stops one minute before.</text>
+<rect x="40" y="166" width="150" height="68" rx="8" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="115" y="196" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f4fa8" text-anchor="middle" font-weight="700">Full backup</text>
+<text x="115" y="216" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#5f6772" text-anchor="middle" font-weight="400">01:00</text>
+<rect x="216" y="185" width="38" height="30" rx="5" fill="#e4f6e9" stroke="#2f9e55" stroke-width="1.5"/>
+<rect x="260" y="185" width="38" height="30" rx="5" fill="#e4f6e9" stroke="#2f9e55" stroke-width="1.5"/>
+<rect x="304" y="185" width="38" height="30" rx="5" fill="#e4f6e9" stroke="#2f9e55" stroke-width="1.5"/>
+<rect x="348" y="185" width="38" height="30" rx="5" fill="#e4f6e9" stroke="#2f9e55" stroke-width="1.5"/>
+<rect x="392" y="185" width="38" height="30" rx="5" fill="#e4f6e9" stroke="#2f9e55" stroke-width="1.5"/>
+<rect x="436" y="185" width="38" height="30" rx="5" fill="#e4f6e9" stroke="#2f9e55" stroke-width="1.5"/>
+<rect x="480" y="185" width="38" height="30" rx="5" fill="#e4f6e9" stroke="#2f9e55" stroke-width="1.5"/>
+<rect x="524" y="185" width="38" height="30" rx="5" fill="#e4f6e9" stroke="#2f9e55" stroke-width="1.5"/>
+<rect x="568" y="185" width="38" height="30" rx="5" fill="#e4f6e9" stroke="#2f9e55" stroke-width="1.5"/>
+<rect x="612" y="185" width="38" height="30" rx="5" fill="#ffffff" stroke="#b6bcc4" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="656" y="185" width="38" height="30" rx="5" fill="#ffffff" stroke="#b6bcc4" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="700" y="185" width="38" height="30" rx="5" fill="#ffffff" stroke="#b6bcc4" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="744" y="185" width="38" height="30" rx="5" fill="#ffffff" stroke="#b6bcc4" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="788" y="185" width="38" height="30" rx="5" fill="#ffffff" stroke="#b6bcc4" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="216" y="170" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#5f6772" text-anchor="start" font-weight="600">WAL files in the archive</text>
+<line x1="609" y1="116" x2="609" y2="234" stroke="#2f9e55" stroke-width="2"/>
+<text x="601" y="112" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f7a3f" text-anchor="end" font-weight="700">Restore target</text>
+<text x="601" y="130" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#1f7a3f" text-anchor="end" font-weight="400">10:31</text>
+<line x1="637" y1="116" x2="637" y2="220" stroke="#d64545" stroke-width="2"/>
+<text x="645" y="112" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" fill="#b02a2a" text-anchor="start" font-weight="700">DROP TABLE orders</text>
+<text x="645" y="130" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#b02a2a" text-anchor="start" font-weight="400">10:32</text>
+<line x1="40" y1="258" x2="190" y2="258" stroke="#3b6fd4" stroke-width="1.5"/>
+<line x1="40" y1="252" x2="40" y2="258" stroke="#3b6fd4" stroke-width="1.5"/>
+<line x1="190" y1="252" x2="190" y2="258" stroke="#3b6fd4" stroke-width="1.5"/>
+<circle cx="52" cy="284" r="11" fill="#1f2328"/>
+<text x="52" y="288.5" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">1</text>
+<text x="70" y="289" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2328" text-anchor="start" font-weight="400">Restore the backup</text>
+<line x1="216" y1="258" x2="606" y2="258" stroke="#2f9e55" stroke-width="1.5"/>
+<line x1="216" y1="252" x2="216" y2="258" stroke="#2f9e55" stroke-width="1.5"/>
+<line x1="606" y1="252" x2="606" y2="258" stroke="#2f9e55" stroke-width="1.5"/>
+<circle cx="228" cy="284" r="11" fill="#1f2328"/>
+<text x="228" y="288.5" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">2</text>
+<text x="246" y="289" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2328" text-anchor="start" font-weight="400">Replay WAL up to the target</text>
+<circle cx="228" cy="314" r="11" fill="#1f2328"/>
+<text x="228" y="318.5" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">3</text>
+<text x="246" y="319" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2328" text-anchor="start" font-weight="400">Promote: the server accepts writes again</text>
+<line x1="615" y1="258" x2="826" y2="258" stroke="#b6bcc4" stroke-width="1.5"/>
+<line x1="615" y1="252" x2="615" y2="258" stroke="#b6bcc4" stroke-width="1.5"/>
+<line x1="826" y1="252" x2="826" y2="258" stroke="#b6bcc4" stroke-width="1.5"/>
+<text x="619" y="289" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#5f6772" text-anchor="start" font-weight="400">Not replayed</text>
+</svg>

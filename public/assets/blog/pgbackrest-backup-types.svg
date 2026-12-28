@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="560" viewBox="0 0 920 560">
+<defs><marker id="arrow-3d444d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3d444d"/></marker><marker id="arrow-2f9e55" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2f9e55"/></marker></defs>
+<rect x="0.5" y="0.5" width="919" height="559" rx="12" fill="#ffffff" stroke="#e3e5e8"/>
+<text x="32" y="42" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#1f2328" text-anchor="start" font-weight="700">A restore on Thursday: the backups it reads</text>
+<text x="32" y="66" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#5f6772" text-anchor="start" font-weight="400">An arrow points from a backup to the backup it depends on.</text>
+<rect x="650" y="28" width="16" height="16" rx="4" fill="#e4f6e9" stroke="#2f9e55" stroke-width="1.5"/>
+<text x="674" y="41" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#5f6772" text-anchor="start" font-weight="400">read by the restore</text>
+<rect x="650" y="52" width="16" height="16" rx="4" fill="#ffffff" stroke="#b6bcc4" stroke-width="1.5"/>
+<text x="674" y="65" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#5f6772" text-anchor="start" font-weight="400">not read</text>
+<text x="150" y="112" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#5f6772" text-anchor="middle" font-weight="600">Sunday</text>
+<text x="310" y="112" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#5f6772" text-anchor="middle" font-weight="600">Monday</text>
+<text x="470" y="112" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#5f6772" text-anchor="middle" font-weight="600">Tuesday</text>
+<text x="630" y="112" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#5f6772" text-anchor="middle" font-weight="600">Wednesday</text>
+<text x="790" y="112" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#5f6772" text-anchor="middle" font-weight="600">Thursday</text>
+<line x1="150" y1="122" x2="150" y2="520" stroke="#e3e5e8" stroke-width="1" stroke-dasharray="6 5"/>
+<line x1="310" y1="122" x2="310" y2="520" stroke="#e3e5e8" stroke-width="1" stroke-dasharray="6 5"/>
+<line x1="470" y1="122" x2="470" y2="520" stroke="#e3e5e8" stroke-width="1" stroke-dasharray="6 5"/>
+<line x1="630" y1="122" x2="630" y2="520" stroke="#e3e5e8" stroke-width="1" stroke-dasharray="6 5"/>
+<line x1="790" y1="122" x2="790" y2="520" stroke="#e3e5e8" stroke-width="1" stroke-dasharray="6 5"/>
+<rect x="24" y="130" width="872" height="176" rx="8" fill="#f6f7f9"/>
+<text x="40" y="154" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#5f6772" text-anchor="start" font-weight="700">SCHEDULE A: FULL ON SUNDAY, DIFFERENTIAL ON THE OTHER DAYS</text>
+<rect x="92" y="170" width="116" height="54" rx="8" fill="#e4f6e9" stroke="#2f9e55" stroke-width="1.5"/>
+<text x="150" y="203" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f7a3f" text-anchor="middle" font-weight="700">full</text>
+<rect x="252" y="170" width="116" height="54" rx="8" fill="#ffffff" stroke="#b6bcc4" stroke-width="1.5"/>
+<text x="310" y="203" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#5f6772" text-anchor="middle" font-weight="700">differential</text>
+<rect x="412" y="170" width="116" height="54" rx="8" fill="#ffffff" stroke="#b6bcc4" stroke-width="1.5"/>
+<text x="470" y="203" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#5f6772" text-anchor="middle" font-weight="700">differential</text>
+<rect x="572" y="170" width="116" height="54" rx="8" fill="#ffffff" stroke="#b6bcc4" stroke-width="1.5"/>
+<text x="630" y="203" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#5f6772" text-anchor="middle" font-weight="700">differential</text>
+<rect x="732" y="170" width="116" height="54" rx="8" fill="#e4f6e9" stroke="#2f9e55" stroke-width="1.5"/>
+<text x="790" y="203" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f7a3f" text-anchor="middle" font-weight="700">differential</text>
+<line x1="310" y1="224" x2="310" y2="250" stroke="#3d444d" stroke-width="1.5"/>
+<line x1="470" y1="224" x2="470" y2="250" stroke="#3d444d" stroke-width="1.5"/>
+<line x1="630" y1="224" x2="630" y2="250" stroke="#3d444d" stroke-width="1.5"/>
+<line x1="790" y1="224" x2="790" y2="250" stroke="#3d444d" stroke-width="1.5"/>
+<line x1="790" y1="250" x2="150" y2="250" stroke="#3d444d" stroke-width="1.5"/>
+<line x1="150" y1="250" x2="150" y2="227" stroke="#3d444d" stroke-width="1.5" marker-end="url(#arrow-3d444d)"/>
+<text x="166" y="272" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#5f6772" text-anchor="start" font-weight="400">Each differential depends on the full backup only.</text>
+<text x="880" y="272" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#1f7a3f" text-anchor="end" font-weight="700">Thursday restore reads 2 backups</text>
+<rect x="24" y="336" width="872" height="150" rx="8" fill="#f6f7f9"/>
+<text x="40" y="360" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#5f6772" text-anchor="start" font-weight="700">SCHEDULE B: FULL ON SUNDAY, INCREMENTAL ON THE OTHER DAYS</text>
+<rect x="92" y="376" width="116" height="54" rx="8" fill="#e4f6e9" stroke="#2f9e55" stroke-width="1.5"/>
+<text x="150" y="409" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f7a3f" text-anchor="middle" font-weight="700">full</text>
+<rect x="252" y="376" width="116" height="54" rx="8" fill="#e4f6e9" stroke="#2f9e55" stroke-width="1.5"/>
+<text x="310" y="409" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f7a3f" text-anchor="middle" font-weight="700">incremental</text>
+<line x1="252" y1="403" x2="211" y2="403" stroke="#3d444d" stroke-width="1.5" marker-end="url(#arrow-3d444d)"/>
+<rect x="412" y="376" width="116" height="54" rx="8" fill="#e4f6e9" stroke="#2f9e55" stroke-width="1.5"/>
+<text x="470" y="409" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f7a3f" text-anchor="middle" font-weight="700">incremental</text>
+<line x1="412" y1="403" x2="371" y2="403" stroke="#3d444d" stroke-width="1.5" marker-end="url(#arrow-3d444d)"/>
+<rect x="572" y="376" width="116" height="54" rx="8" fill="#e4f6e9" stroke="#2f9e55" stroke-width="1.5"/>
+<text x="630" y="409" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f7a3f" text-anchor="middle" font-weight="700">incremental</text>
+<line x1="572" y1="403" x2="531" y2="403" stroke="#3d444d" stroke-width="1.5" marker-end="url(#arrow-3d444d)"/>
+<rect x="732" y="376" width="116" height="54" rx="8" fill="#e4f6e9" stroke="#2f9e55" stroke-width="1.5"/>
+<text x="790" y="409" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f7a3f" text-anchor="middle" font-weight="700">incremental</text>
+<line x1="732" y1="403" x2="691" y2="403" stroke="#3d444d" stroke-width="1.5" marker-end="url(#arrow-3d444d)"/>
+<text x="92" y="460" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#5f6772" text-anchor="start" font-weight="400">Each incremental depends on the backup before it.</text>
+<text x="880" y="460" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#1f7a3f" text-anchor="end" font-weight="700">Thursday restore reads 5 backups</text>
+</svg>
