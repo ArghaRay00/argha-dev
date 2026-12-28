@@ -19,20 +19,20 @@ const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
 const allPosts = [...featuredPosts, ...recentPosts];
 ---
 
-<Layout description="Argha Ray is a senior software engineer at Motorola Solutions with more than nine years in backend systems. He works on identity, PostgreSQL and platform engineering, builds agent tooling, and writes about it.">
+<Layout title="Argha Ray | Senior Software Engineer: IAM, Keycloak, PostgreSQL" description="Argha Ray, Senior Software Engineer at Motorola Solutions in Bangalore. Sign-in (IAM, SSO, Keycloak), PostgreSQL backups (pgBackRest) and high availability for a push-to-talk service, plus AI agents.">
   <Header />
   <main id="main-content" data-layout="index" class="app-layout">
     <!-- Intro -->
     <section class="pt-12 pb-10">
+      <p class="text-xs font-mono uppercase tracking-widest text-foreground/45 mb-4">
+        Senior Software Engineer · Motorola Solutions
+      </p>
       <h1 class="font-display font-medium text-foreground/90 mb-6 text-2xl sm:text-3xl tracking-tight leading-[1.2] max-w-2xl">
-        Backend platforms, identity,
-        <span class="bg-gradient-to-r from-accent to-pink-500 bg-clip-text text-transparent font-semibold">and agent tooling.</span>
+        Sign-in, backups and high availability
+        <span class="bg-gradient-to-r from-accent to-pink-500 bg-clip-text text-transparent font-semibold">for a <span class="whitespace-nowrap">push-to-talk</span> service.</span>
       </h1>
-      <p class="text-foreground/65 leading-relaxed max-w-xl text-base sm:text-lg">
-        Senior software engineer at <strong class="text-foreground font-medium">Motorola Solutions</strong> in Bangalore,
-        writing Java, C#, TypeScript and Python. Current work: sign-in on Keycloak, PostgreSQL backup tooling,
-        and multi-site high-availability test environments. The agent tooling covers MCP servers, knowledge systems, and
-        <a href="https://vesper.argha.dev/chat" target="_blank" rel="noopener noreferrer" class="text-accent hover:underline underline-offset-4">an agent that runs 24/7 on a VPS</a>.
+      <p class="max-w-2xl text-sm font-mono text-foreground/55 leading-relaxed">
+        IAM · SSO · OAuth 2.0 · Keycloak · PostgreSQL · pgBackRest · High Availability · Java · Spring Boot · Python · AI Agents · MCP
       </p>
       {
         SOCIALS.length > 0 && (

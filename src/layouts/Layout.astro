@@ -35,6 +35,22 @@ const personSchema = {
   "@type": "Person",
   name: `${author}`,
   url: "https://argha.dev",
+  jobTitle: "Senior Software Engineer",
+  worksFor: { "@type": "Organization", name: "Motorola Solutions" },
+  knowsAbout: [
+    "Identity and Access Management (IAM)",
+    "Single Sign-On (SSO)",
+    "OAuth 2.0",
+    "Keycloak",
+    "PostgreSQL",
+    "pgBackRest",
+    "High Availability",
+    "Java",
+    "Spring Boot",
+    "Python",
+    "AI Agents",
+    "Model Context Protocol (MCP)",
+  ],
   ...(profile && { sameAs: [profile, "https://www.linkedin.com/in/argha94", "https://x.com/argharay94"] }),
 };
 

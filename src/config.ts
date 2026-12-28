@@ -2,7 +2,7 @@ export const SITE = {
   website: "https://argha.dev/",
   author: "Argha Ray",
   profile: "https://github.com/ArghaRay00",
-  desc: "Argha Ray — software engineer in Bangalore. Backend systems, agent engineering, and notes from building real things.",
+  desc: "Argha Ray, Senior Software Engineer in Bangalore. Notes on backend systems, databases and AI agents.",
   title: "Argha Ray",
   ogImage: "og.png",
   lightAndDarkMode: true,

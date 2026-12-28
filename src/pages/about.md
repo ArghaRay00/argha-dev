@@ -1,14 +1,14 @@
 ---
 layout: ../layouts/AboutLayout.astro
 title: "About"
-description: "Argha Ray, backend engineer with more than nine years in production systems, five of them at Motorola Solutions. Identity, PostgreSQL and multi-site platform work, plus agent tooling. Based in Bangalore."
+description: "Argha Ray, backend engineer in Bangalore with more than nine years of experience, five of them at Motorola Solutions. Sign-in, PostgreSQL, multi-site test environments and AI agents."
 ---
 
-I'm Argha, a backend engineer in Bangalore, with more than nine years of building things that run in production.
+I'm Argha, a backend engineer in Bangalore with more than nine years of experience.
 
-Five of those years have been at **Motorola Solutions**, on the systems behind its push-to-talk service. The first four went into the provisioning portal and the device cloud (C#, Angular, AWS IoT). In 2026 the work moved to the platform underneath: certificate-based sign-in on Keycloak, PostgreSQL backup tooling, and the multi-site test environments that other teams depend on. The languages along the way: Java, C#, TypeScript, Python and Bash. The part I enjoy most is tracing a failure across services until the cause is one specific thing.
+The last five years have been at **Motorola Solutions**, on a push-to-talk service called WAVE PTX. The first four went into the portal for setting up customers and their devices, and the cloud service that manages those devices. Since 2026 the work has been on the platform underneath: how clients sign in, how a large PostgreSQL service is backed up, and the test environments that run across several sites. The part I enjoy most is tracing a failure across services until the cause is one specific thing.
 
-The other half is agent tooling: MCP servers, agents with guard rules written as code, and the knowledge systems they read from. A [24/7 autonomous agent](https://vesper.argha.dev/chat) runs on my VPS, and its patterns are going into an open-source framework.
+AI agents are the other part of the work. At Motorola Solutions, they run from GitHub Copilot and handle platform tasks, such as moving a service to a new Spring Boot version. Outside work, the main project is [Vesper](https://vesper.argha.dev/chat), an agent that runs on my own server.
 
 For the full professional record, see my [CV](/cv).
 
@@ -16,37 +16,33 @@ For the full professional record, see my [CV](/cv).
 
 ## Projects
 
-**[Vesper](https://vesper.argha.dev/chat)** — a personal AI agent that runs 24/7 on a VPS. Telegram bot with a cognitive architecture — seven modes of engagement, emotional signal detection, scheduled reviews, auto-research loops, wiki compilation. Guest web chat where anyone can talk to it about me. Git-synced knowledge base with 3,000+ markdown files.
+**[Vesper](https://vesper.argha.dev/chat)** is a personal AI agent that runs all day on a small server. It answers on Telegram, searches my notes and the web, and has a public chat where visitors can ask about my work.
 
-*Tech: Python, FastAPI, Claude API, SearXNG*
+*Python, FastAPI, Claude API, SearXNG*
 
-**Streaming Platform** — TVOD platform for on-demand movie rentals. Built two versions — self-hosted HLS on a free Oracle VPS (zero cost) and Bunny Stream CDN with per-segment token auth. Swapping the delivery layer required zero changes to auth, sessions, or the player. I wrote about the [full journey](/posts/streaming-video-on-a-zero-dollar-server).
+**Streaming platform** lets people rent a film and watch it online. The first version served video from a free server. The second uses a video delivery network, with the same login and player. The [write-up](/posts/streaming-video-on-a-zero-dollar-server) covers both.
 
-*Tech: NestJS, React, Shaka Player, PostgreSQL*
+*NestJS, React, Shaka Player, PostgreSQL*
 
-**[harnesskit](https://github.com/ArghaRay00/harnesskit)** — agent orchestration framework. Tool registry, permission engine, query loop, context manager with cache-aware compaction, agent spawner, hook system, model router. Three intelligence levels — rule-based (no model, $0), hybrid (local model), full agent (cloud model) — same architecture across all three.
+**[harnesskit](https://github.com/ArghaRay00/harnesskit)** is an open-source framework for building AI agents. It handles tool calls, permissions, memory limits and the choice of model. An agent can use a cloud model, a local model, or rules with no model.
 
-*Tech: TypeScript, model-agnostic*
+*TypeScript*
 
-**[jobtrack-autopilot](https://github.com/ArghaRay00/jobtrack-autopilot)** — personal job-search autopilot. Gmail OAuth in, classified pipeline out, Telegram in your pocket. Haiku-driven classification, JD fit scoring, ghost detection with idempotent nudge drafts, leave-aware slot generator, draft preview with inline approve/reject. Runs unattended on a small VPS. Never auto-sends — drafts only.
+**[jobtrack-autopilot](https://github.com/ArghaRay00/jobtrack-autopilot)** reads recruiter emails, sorts them by company and stage, and drafts replies. Every draft waits for approval on Telegram, and nothing is sent automatically.
 
-*Tech: Python, Anthropic API, Gmail API, SQLite, Cloudflare*
+*Python, Anthropic API, Gmail API, SQLite*
 
-**[Helix](https://github.com/ArghaRay00/helix)** — personal knowledge system that replaced a vector database. Four-layer architecture of markdown files, git-synced across devices. Powers Vesper's memory. I wrote about [the design](/posts/giving-an-ai-agent-memory-that-survives-the-session).
+**Helix** is the set of notes that Vesper reads. It is plain Markdown files in Git, and it replaced a vector database. The [write-up](/posts/giving-an-ai-agent-memory-that-survives-the-session) explains the design.
 
-*Tech: Markdown, Git, Python*
+*Markdown, Git, Python*
 
-**[OnlineExam](https://github.com/ArghaRay00/OnlineExam)** — college project rewritten a decade later in .NET 9. Twenty-plus endpoints with auto-grading.
+**[Jira Ticket Creator](https://github.com/ArghaRay00/jira-ticket-creator)** is a VS Code extension that creates Jira tickets, one at a time or in bulk, with summaries drafted by Copilot. It works with company Jira servers behind single sign-on.
 
-*Tech: .NET 9, Clean Architecture, Carter, MediatR, EF Core 9, PostgreSQL, xUnit, GitHub Actions CI*
+*JavaScript, Copilot LM API*
 
-**[Jira Ticket Creator](https://github.com/ArghaRay00/jira-ticket-creator)** — VS Code extension for creating Jira tickets with AI. Cookie auth for enterprise Jira behind SSO/IAP.
+**[OnlineExam](https://github.com/ArghaRay00/OnlineExam)** is a college project for online exams, rewritten ten years later in .NET 9.
 
-*Tech: JavaScript, Copilot LM API*
-
-**[argha.dev](https://argha.dev)** — this site.
-
-*Tech: Astro, Tailwind CSS, Cloudflare Pages*
+*.NET 9, EF Core 9, PostgreSQL, xUnit*
 
 ---
 
@@ -62,7 +58,7 @@ For the full professional record, see my [CV](/cv).
 
 **Cloud & Infra:** AWS (Lambda, IoT Core, S3), Azure, Docker, Consul, Cloudflare, GitHub Actions, Azure DevOps
 
-**Frontend:** Angular, React — I can build UIs but my heart is in the backend
+**Frontend:** Angular, React
 
 **Agent Engineering:** Claude Code, Prompt Engineering, Context Engineering, MCP Servers, Tool Orchestration
 
